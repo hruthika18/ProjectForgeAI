@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProjectForge AI — Turn skills into shipped projects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.47.0/iconfont/tabler-icons.min.css">
+<style>
+  :root{
+    --bg-0:#0a0b0d;
+    --bg-1:#111317;
+    --bg-2:#171a1f;
+    --line:rgba(255,255,255,0.08);
+    --line-strong:rgba(255,255,255,0.16);
+    --text-0:#eceae4;
+    --text-1:#9ba0aa;
+    --text-2:#6b7078;
+    --ember:#ff7a3d;
+    --ember-soft:rgba(255,122,61,0.14);
+    --ember-line:rgba(255,122,61,0.45);
+    --teal:#48d9c4;
+    --teal-soft:rgba(72,217,196,0.12);
+    --amber:#f2c14e;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--bg-0);color:var(--text-0);font-family:var(--font-body);}
+  body{
+    background:
+      radial-gradient(800px 500px at 12% -10%, rgba(255,122,61,0.10), transparent 60%),
+      radial-gradient(700px 500px at 110% 10%, rgba(72,217,196,0.08), transparent 60%),
+      var(--bg-0);
+    min-height:100vh;
+  }
+  ::selection{background:var(--ember-soft);}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#2a2d33;border-radius:8px;}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px;}
+
+  /* ---- top nav ---- */
+  .nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(10px);background:rgba(10,11,13,0.7);border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:17px;letter-spacing:0.2px;}
+  .brand .mark{width:28px;height:28px;border-radius:7px;background:linear-gradient(155deg,var(--ember),#c4451c);display:flex;align-items:center;justify-content:center;font-size:14px;color:#1a0a04;flex-shrink:0;}
+  .nav-status{font-family:var(--font-mono);font-size:11.5px;color:var(--text-2);display:flex;align-items:center;gap:8px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);}
+
+  /* ---- hero ---- */
+  .hero{padding:72px 0 36px;}
+  .eyebrow{font-family:var(--font-mono);font-size:12px;color:var(--ember);letter-spacing:0.5px;display:flex;align-items:center;gap:8px;margin-bottom:18px;}
+  .eyebrow .rule{width:24px;height:1px;background:var(--ember-line);}
+  h1.hero-title{font-family:var(--font-display);font-size:46px;line-height:1.12;font-weight:700;margin:0 0 16px;letter-spacing:-0.5px;max-width:740px;}
+  h1.hero-title em{font-style:normal;color:var(--ember);}
+  .hero-sub{font-size:16px;line-height:1.6;color:var(--text-1);max-width:540px;margin:0 0 36px;}
+
+  /* ---- forge meter (signature element) ---- */
+  .forge-meter{display:flex;align-items:center;gap:14px;margin-bottom:8px;}
+  .forge-meter .label{font-family:var(--font-mono);font-size:11px;color:var(--text-2);white-space:nowrap;}
+  .meter-track{flex:1;height:6px;border-radius:4px;background:var(--bg-2);border:1px solid var(--line);overflow:hidden;position:relative;}
+  .meter-fill{height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,#5a2a12,var(--ember) 60%,#ffb380);transition:width .5s cubic-bezier(.2,.8,.2,1);}
+  .meter-val{font-family:var(--font-mono);font-size:11px;color:var(--ember);min-width:60px;text-align:right;}
+
+  /* ---- skill input ---- */
+  .skill-card{background:rgba(255,255,255,0.025);border:1px solid var(--line);border-radius:16px;padding:24px;backdrop-filter:blur(6px);position:relative;margin-top:28px;}
+  .skill-card-label{font-family:var(--font-mono);font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;display:flex;justify-content:space-between;}
+  .chip-field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:46px;}
+  .chip{display:flex;align-items:center;gap:7px;background:var(--ember-soft);border:1px solid var(--ember-line);color:#ffcdac;padding:7px 8px 7px 13px;border-radius:20px;font-size:13.5px;font-weight:500;animation:chipIn .25s ease;}
+  .chip button{background:none;border:none;color:#ffcdac;opacity:0.6;display:flex;align-items:center;border-radius:50%;width:18px;height:18px;}
+  .chip button:hover{opacity:1;background:rgba(255,255,255,0.12);}
+  @keyframes chipIn{from{opacity:0;transform:scale(0.85) translateY(4px);}to{opacity:1;transform:none;}}
+  .skill-input{flex:1;min-width:160px;background:none;border:none;outline:none;color:var(--text-0);font-size:14.5px;padding:8px 4px;font-family:var(--font-body);}
+  .skill-input::placeholder{color:var(--text-2);}
+
+  .suggest-wrap{position:relative;}
+  .suggest-list{position:absolute;left:0;top:calc(100% + 8px);width:100%;max-width:360px;background:var(--bg-2);border:1px solid var(--line-strong);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,0.5);z-index:30;max-height:260px;overflow-y:auto;}
+  .suggest-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;font-size:13.5px;color:var(--text-1);}
+  .suggest-item:hover,.suggest-item.active{background:rgba(255,122,61,0.1);color:var(--text-0);}
+  .suggest-cat{font-family:var(--font-mono);font-size:10.5px;color:var(--text-2);}
+
+  .skill-quickadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  .qa-btn{font-size:12.5px;color:var(--text-1);background:var(--bg-2);border:1px solid var(--line);padding:6px 12px;border-radius:8px;transition:.15s;}
+  .qa-btn:hover{border-color:var(--ember-line);color:var(--text-0);}
+
+  .forge-btn{margin-top:22px;width:100%;background:linear-gradient(155deg,var(--ember),#c4451c);color:#1d0c04;font-weight:600;font-family:var(--font-display);font-size:15px;padding:15px 20px;border:none;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s, box-shadow .15s;box-shadow:0 8px 24px rgba(255,122,61,0.18);}
+  .forge-btn:hover{transform:translateY(-1px);box-shadow:0 12px 30px rgba(255,122,61,0.28);}
+  .forge-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none;}
+  .forge-btn .spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,0,0,0.25);border-top-color:#1d0c04;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---- section shell ---- */
+  .section{padding:64px 0;border-top:1px solid var(--line);}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:32px;gap:20px;flex-wrap:wrap;}
+  .section-num{font-family:var(--font-mono);color:var(--ember);font-size:13px;margin-right:10px;}
+  .section-title{font-family:var(--font-display);font-size:26px;font-weight:600;letter-spacing:-0.3px;}
+  .section-desc{color:var(--text-2);font-size:13.5px;max-width:360px;text-align:right;}
+  .empty-state{border:1px dashed var(--line-strong);border-radius:14px;padding:40px 24px;text-align:center;color:var(--text-2);font-size:14px;}
+  .empty-state i{font-size:22px;color:var(--text-2);margin-bottom:10px;display:block;}
+
+  /* ---- roadmap timeline ---- */
+  .roadmap{position:relative;padding-left:28px;}
+  .roadmap::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--ember-line),var(--line) 90%);}
+  .road-step{position:relative;padding:0 0 30px 26px;animation:riseIn .4s ease backwards;}
+  .road-step::before{content:'';position:absolute;left:-28px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--bg-1);border:2px solid var(--ember);}
+  .road-step.milestone::before{background:var(--ember);box-shadow:0 0 0 4px var(--ember-soft);}
+  .road-step.done::before{background:var(--teal);border-color:var(--teal);}
+  .road-step-top{display:flex;align-items:center;gap:10px;margin-bottom:5px;flex-wrap:wrap;}
+  .road-skill-tag{font-family:var(--font-mono);font-size:10.5px;color:var(--ember);background:var(--ember-soft);padding:2px 8px;border-radius:5px;border:1px solid var(--ember-line);}
+  .road-title{font-weight:600;font-size:15.5px;}
+  .road-badge{font-family:var(--font-mono);font-size:10px;color:var(--amber);background:rgba(242,193,78,0.1);padding:2px 7px;border-radius:5px;border:1px solid rgba(242,193,78,0.3);}
+  .road-detail{color:var(--text-1);font-size:13.5px;line-height:1.55;max-width:620px;}
+  @keyframes riseIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* ---- project cards ---- */
+  .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;}
+  .proj-card{background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:16px;padding:22px;backdrop-filter:blur(6px);transition:border-color .2s, transform .2s;cursor:pointer;animation:riseIn .45s ease backwards;}
+  .proj-card:hover{border-color:var(--ember-line);transform:translateY(-2px);}
+  .proj-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;}
+  .proj-title{font-family:var(--font-display);font-weight:600;font-size:17px;line-height:1.3;}
+  .proj-toggle{color:var(--text-2);font-size:18px;transition:transform .25s;flex-shrink:0;}
+  .proj-card.open .proj-toggle{transform:rotate(180deg);color:var(--ember);}
+  .proj-desc{color:var(--text-1);font-size:13.5px;line-height:1.55;margin-bottom:16px;}
+  .proj-meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px;}
+  .meta-pill{font-family:var(--font-mono);font-size:10.5px;padding:3px 9px;border-radius:6px;display:flex;align-items:center;gap:5px;}
+  .pill-diff{background:rgba(72,217,196,0.1);border:1px solid rgba(72,217,196,0.35);color:var(--teal);}
+  .pill-diff.med{background:rgba(242,193,78,0.1);border-color:rgba(242,193,78,0.35);color:var(--amber);}
+  .pill-diff.hard{background:rgba(229,89,89,0.1);border-color:rgba(229,89,89,0.35);color:#e87a7a;}
+  .pill-time{background:var(--bg-2);border:1px solid var(--line);color:var(--text-1);}
+  .pill-uniq{background:var(--ember-soft);border:1px solid var(--ember-line);color:#ffb98a;}
+  .proj-body{max-height:0;overflow:hidden;transition:max-height .35s ease;}
+  .proj-card.open .proj-body{max-height:600px;}
+  .proj-body-inner{padding-top:16px;margin-top:16px;border-top:1px solid var(--line);}
+  .proj-row{display:flex;gap:10px;margin-bottom:10px;font-size:13px;}
+  .proj-row .k{color:var(--text-2);min-width:90px;flex-shrink:0;font-family:var(--font-mono);font-size:11px;padding-top:2px;}
+  .proj-row .v{color:var(--text-1);line-height:1.5;}
+  .ghost-btn{margin-top:8px;font-size:12.5px;color:var(--ember);background:none;border:1px solid var(--ember-line);padding:8px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;transition:.15s;}
+  .ghost-btn:hover{background:var(--ember-soft);}
+
+  /* ---- github structure ---- */
+  .gh-panel{background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:16px;overflow:hidden;animation:riseIn .4s ease;}
+  .gh-tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;}
+  .gh-tab{font-family:var(--font-mono);font-size:12px;padding:13px 18px;color:var(--text-2);white-space:nowrap;border-bottom:2px solid transparent;transition:.15s;background:none;border-top:none;border-left:none;border-right:none;}
+  .gh-tab.active{color:var(--ember);border-bottom-color:var(--ember);}
+  .gh-tab:hover:not(.active){color:var(--text-0);}
+  .gh-body{padding:22px 24px;}
+  .tree{font-family:var(--font-mono);font-size:13px;line-height:1.85;color:var(--text-1);white-space:pre;overflow-x:auto;}
+  .tree .dir{color:var(--teal);}
+  .tree .file{color:var(--text-1);}
+  .tree .comment{color:var(--text-2);}
+  .gh-select{font-family:var(--font-mono);font-size:12px;background:var(--bg-2);color:var(--text-1);border:1px solid var(--line);padding:8px 10px;border-radius:8px;margin-bottom:16px;}
+  .readme-block{font-family:var(--font-mono);font-size:12.5px;color:var(--text-1);line-height:1.8;background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:16px 18px;white-space:pre-wrap;}
+  .branch-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .branch-row:last-child{border-bottom:none;}
+  .branch-name{font-family:var(--font-mono);color:var(--teal);min-width:120px;}
+  .branch-desc{color:var(--text-1);}
+  .issue-tpl{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+  .issue-tpl-title{font-weight:600;font-size:13.5px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+  .issue-tpl-body{color:var(--text-2);font-size:12.5px;line-height:1.6;}
+  .copy-btn{position:absolute;top:18px;right:18px;font-size:11.5px;color:var(--text-2);background:var(--bg-2);border:1px solid var(--line);padding:6px 10px;border-radius:7px;display:flex;align-items:center;gap:5px;}
+  .copy-btn:hover{color:var(--text-0);border-color:var(--line-strong);}
+
+  footer{padding:40px 0 60px;color:var(--text-2);font-size:12.5px;display:flex;justify-content:space-between;border-top:1px solid var(--line);flex-wrap:wrap;gap:10px;}
+
+  @media (max-width:680px){
+    h1.hero-title{font-size:32px;}
+    .section-head{flex-direction:column;}
+    .section-desc{text-align:left;}
+    .proj-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand"><span class="mark">PF</span>ProjectForge AI</div>
+    <div class="nav-status"><span class="dot"></span>engine ready</div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="eyebrow"><span class="rule"></span>SKILLS → ROADMAP → PROJECTS → REPO</div>
+  <h1 class="hero-title">Turn what you know into <em>what you'll build</em>.</h1>
+  <p class="hero-sub">Tell ProjectForge what you've learned. It hands back a real learning path, project ideas worth putting on a resume, and the GitHub structure to start today.</p>
+
+  <div class="forge-meter">
+    <span class="label">FORGE HEAT</span>
+    <div class="meter-track"><div class="meter-fill" id="meter-fill" style="width:0%"></div></div>
+    <span class="meter-val" id="meter-val">cold</span>
+  </div>
+
+  <div class="skill-card">
+    <div class="skill-card-label">
+      <span>Your skills</span>
+      <span id="skill-count">0 added</span>
+    </div>
+    <div class="suggest-wrap">
+      <div class="chip-field" id="chip-field">
+        <input id="skill-input" class="skill-input" placeholder="Type a skill — Java, React, DSA…" autocomplete="off" />
+      </div>
+      <div class="suggest-list" id="suggest-list" style="display:none"></div>
+    </div>
+    <div class="skill-quickadd" id="quickadd"></div>
+  </div>
+
+  <button class="forge-btn" id="forge-btn" disabled>
+    <i class="ti ti-hammer"></i><span id="forge-btn-label">Forge my project plan</span>
+  </button>
+</header>
+
+<section class="section wrap" id="roadmap-section">
+  <div class="section-head">
+    <div><span class="section-num">01</span><span class="section-title">Learning roadmap</span></div>
+    <div class="section-desc">Ordered by prerequisite — foundations first, milestones marked along the way.</div>
+  </div>
+  <div id="roadmap-body">
+    <div class="empty-state"><i class="ti ti-route"></i>Add skills above to generate a personalized learning path.</div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section-head">
+    <div><span class="section-num">02</span><span class="section-title">Project ideas</span></div>
+    <div class="section-desc">Click a card to expand it — stack, features, and why it matters.</div>
+  </div>
+  <div id="projects-body">
+    <div class="empty-state"><i class="ti ti-bulb"></i>Forge your plan above to generate project ideas from your skills.</div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section-head">
+    <div><span class="section-num">03</span><span class="section-title">GitHub structure</span></div>
+    <div class="section-desc">Pick a project — get its folder layout, README, branches, and templates.</div>
+  </div>
+  <div id="github-body">
+    <div class="empty-state"><i class="ti ti-folder-cog"></i>Generate projects first — each one gets its own GitHub structure.</div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <span>ProjectForge AI — built for people who learn by shipping.</span>
+  <span>Generation runs locally in your browser.</span>
+</footer>
+
+<script>
+/* ============================== DATA LAYER ============================== */
+
+var SKILL_LIBRARY = [
+  {id:'java', name:'Java', domain:'backend', cat:'language'},
+  {id:'python', name:'Python', domain:'backend', cat:'language'},
+  {id:'javascript', name:'JavaScript', domain:'frontend', cat:'language'},
+  {id:'typescript', name:'TypeScript', domain:'frontend', cat:'language'},
+  {id:'cpp', name:'C++', domain:'systems', cat:'language'},
+  {id:'go', name:'Go', domain:'backend', cat:'language'},
+  {id:'dsa', name:'DSA', domain:'algo', cat:'foundation'},
+  {id:'react', name:'React', domain:'frontend', cat:'framework'},
+  {id:'nodejs', name:'Node.js', domain:'backend', cat:'framework'},
+  {id:'sql', name:'SQL / Databases', domain:'database', cat:'foundation'},
+  {id:'mongodb', name:'MongoDB', domain:'database', cat:'database'},
+  {id:'ml', name:'Machine Learning', domain:'data', cat:'foundation'},
+  {id:'datascience', name:'Data Science', domain:'data', cat:'foundation'},
+  {id:'networking', name:'Networking', domain:'networking', cat:'foundation'},
+  {id:'docker', name:'Docker', domain:'cloud', cat:'tool'},
+  {id:'aws', name:'AWS / Cloud', domain:'cloud', cat:'platform'},
+  {id:'kotlin', name:'Kotlin / Android', domain:'mobile', cat:'language'},
+  {id:'flutter', name:'Flutter', domain:'mobile', cat:'framework'},
+  {id:'cybersecurity', name:'Cybersecurity', domain:'security', cat:'foundation'},
+  {id:'devops', name:'DevOps', domain:'cloud', cat:'practice'},
+];
+
+var ROADMAPS = {
+  java: [
+    {title:'Core syntax & OOP fundamentals', detail:'Classes, interfaces, inheritance, collections, exception handling.', milestone:false},
+    {title:'Build small CLI tools', detail:'Practice I/O, file handling, and basic design patterns end to end.', milestone:false},
+    {title:'Concurrency & JVM internals', detail:'Threads, executors, garbage collection basics, memory model.', milestone:true},
+    {title:'Frameworks: Spring Boot', detail:'REST APIs, dependency injection, persistence with JPA.', milestone:false},
+    {title:'Ship a backend service', detail:'Combine everything into a deployed, tested service.', milestone:true},
+  ],
+  python: [
+    {title:'Syntax, data structures & idioms', detail:'Lists, dicts, comprehensions, virtual environments.', milestone:false},
+    {title:'Scripting & automation projects', detail:'File processing, APIs, small utilities.', milestone:false},
+    {title:'Pick a track: web (Flask/Django) or data (pandas/numpy)', detail:'Specialize based on the rest of your skill stack.', milestone:true},
+    {title:'Testing & packaging', detail:'pytest, virtual envs, packaging a reusable module.', milestone:false},
+    {title:'Ship an end-to-end app', detail:'API, persistence layer, and a working deployment.', milestone:true},
+  ],
+  javascript: [
+    {title:'Language fundamentals', detail:'Closures, async/await, the event loop, DOM basics.', milestone:false},
+    {title:'Modern tooling', detail:'ES modules, npm, bundlers, debugging in the browser.', milestone:false},
+    {title:'Build interactive UIs without a framework', detail:'Solidify fundamentals before adopting React.', milestone:true},
+    {title:'Move into a framework (React/Vue)', detail:'Component models, state, and routing.', milestone:false},
+  ],
+  typescript: [
+    {title:'Type system basics', detail:'Interfaces, generics, union types, narrowing.', milestone:false},
+    {title:'Typing real applications', detail:'Add types to an existing JS project incrementally.', milestone:false},
+    {title:'Advanced types & tooling', detail:'Utility types, strict mode, build configuration.', milestone:true},
+  ],
+  cpp: [
+    {title:'Syntax, memory model, pointers', detail:'Stack vs heap, references, RAII.', milestone:false},
+    {title:'STL mastery', detail:'Containers, iterators, algorithms library.', milestone:false},
+    {title:'Systems-level projects', detail:'Build something with manual resource management.', milestone:true},
+    {title:'Performance & concurrency', detail:'Multithreading, profiling, optimization.', milestone:false},
+  ],
+  go: [
+    {title:'Syntax & the Go toolchain', detail:'Goroutines, channels, modules.', milestone:false},
+    {title:'Concurrency patterns', detail:'Worker pools, context cancellation, sync primitives.', milestone:true},
+    {title:'Build networked services', detail:'HTTP servers, gRPC basics, testing.', milestone:false},
+  ],
+  dsa: [
+    {title:'Arrays, strings, hashing', detail:'Two pointers, sliding window, frequency maps.', milestone:false},
+    {title:'Trees, graphs & recursion', detail:'DFS/BFS, traversal patterns, backtracking.', milestone:false},
+    {title:'Dynamic programming', detail:'Memoization, tabulation, classic DP patterns.', milestone:true},
+    {title:'Greedy, heaps & advanced graphs', detail:'Dijkstra, union-find, topological sort.', milestone:false},
+    {title:'Apply DSA inside a real system', detail:'Use the right structure to solve a performance problem in a project.', milestone:true},
+  ],
+  react: [
+    {title:'Components, props & state', detail:'JSX, hooks fundamentals, controlled inputs.', milestone:false},
+    {title:'State management & data fetching', detail:'Context, reducers, fetching and caching remote data.', milestone:false},
+    {title:'Routing & performance', detail:'Client-side routing, memoization, code splitting.', milestone:true},
+    {title:'Testing & production build', detail:'Component testing, deployment-ready builds.', milestone:false},
+  ],
+  nodejs: [
+    {title:'Runtime fundamentals', detail:'Event loop, modules, streams, npm ecosystem.', milestone:false},
+    {title:'Build REST APIs', detail:'Express/Fastify, middleware, validation, error handling.', milestone:false},
+    {title:'Auth & persistence', detail:'JWT/session auth, connecting to SQL/NoSQL stores.', milestone:true},
+    {title:'Production hardening', detail:'Logging, rate limiting, testing, containerization.', milestone:false},
+  ],
+  sql: [
+    {title:'Core SQL', detail:'Joins, aggregation, subqueries, indexing basics.', milestone:false},
+    {title:'Schema design', detail:'Normalization, relationships, constraints.', milestone:true},
+    {title:'Query performance', detail:'Execution plans, indexing strategy, transactions.', milestone:false},
+  ],
+  mongodb: [
+    {title:'Document model basics', detail:'Collections, schema design without rigid tables.', milestone:false},
+    {title:'Querying & aggregation pipeline', detail:'Filtering, indexing, the aggregation framework.', milestone:false},
+    {title:'Scaling patterns', detail:'Replication, sharding concepts, when NoSQL fits.', milestone:true},
+  ],
+  ml: [
+    {title:'Math & data foundations', detail:'Linear algebra refresh, pandas/numpy, data cleaning.', milestone:false},
+    {title:'Classical ML', detail:'Regression, classification, evaluation metrics with scikit-learn.', milestone:false},
+    {title:'Model deployment basics', detail:'Wrapping a trained model behind an API.', milestone:true},
+    {title:'Deep learning intro', detail:'Neural nets, a framework like PyTorch, training loops.', milestone:false},
+  ],
+  datascience: [
+    {title:'Data wrangling', detail:'pandas, cleaning, exploratory analysis.', milestone:false},
+    {title:'Statistics for analysis', detail:'Hypothesis testing, distributions, correlation vs causation.', milestone:false},
+    {title:'Visualization & storytelling', detail:'matplotlib/seaborn, building a narrative from data.', milestone:true},
+  ],
+  networking: [
+    {title:'OSI model & protocols', detail:'TCP/IP, DNS, HTTP internals.', milestone:false},
+    {title:'Sockets programming', detail:'Build a client-server app from raw sockets.', milestone:true},
+    {title:'Security & performance', detail:'TLS basics, latency, load balancing concepts.', milestone:false},
+  ],
+  docker: [
+    {title:'Containers 101', detail:'Images, Dockerfiles, volumes, networking basics.', milestone:false},
+    {title:'Multi-container apps', detail:'docker-compose, service-to-service communication.', milestone:true},
+  ],
+  aws: [
+    {title:'Core services', detail:'EC2, S3, IAM fundamentals.', milestone:false},
+    {title:'Managed compute & storage', detail:'Lambda, RDS, deploying a real workload.', milestone:true},
+    {title:'Infra as code basics', detail:'CloudFormation/Terraform fundamentals.', milestone:false},
+  ],
+  kotlin: [
+    {title:'Kotlin syntax for Android', detail:'Null safety, coroutines basics, Android Studio setup.', milestone:false},
+    {title:'UI with Jetpack Compose', detail:'Composables, state hoisting, navigation.', milestone:true},
+    {title:'Persistence & networking', detail:'Room, Retrofit, lifecycle-aware components.', milestone:false},
+  ],
+  flutter: [
+    {title:'Dart & widget basics', detail:'Stateless/stateful widgets, layout system.', milestone:false},
+    {title:'State management', detail:'Provider/Riverpod, navigation, forms.', milestone:true},
+    {title:'Native integration', detail:'Platform channels, packages, release builds.', milestone:false},
+  ],
+  cybersecurity: [
+    {title:'Security fundamentals', detail:'CIA triad, common vulnerability classes (OWASP Top 10).', milestone:false},
+    {title:'Hands-on practice', detail:'CTF-style exercises, basic pentesting tools.', milestone:true},
+    {title:'Secure coding & hardening', detail:'Input validation, secrets management, secure defaults.', milestone:false},
+  ],
+  devops: [
+    {title:'CI/CD fundamentals', detail:'Pipelines, automated testing gates.', milestone:false},
+    {title:'Infrastructure & monitoring', detail:'IaC basics, logging, alerting.', milestone:true},
+  ],
+};
+
+var NOUN_BANK = {
+  algo: ['Pathfinding Visualizer','Algorithm Playground','Complexity Benchmarker','Puzzle-Solving Engine'],
+  backend: ['Task Queue Service','Auth Microservice','Rate-Limited API Gateway','Realtime Notification Hub'],
+  frontend: ['Interactive Analytics Dashboard','Collaborative Whiteboard','Component Library & Showcase','Drag-and-Drop Form Builder'],
+  database: ['Schema Migration Toolkit','Query Performance Analyzer','Mini Data Warehouse','Audit-Log Store'],
+  data: ['Insight Dashboard','Trend Forecaster','Anomaly Detector','Personal Analytics Tracker'],
+  systems: ['Custom Memory Allocator','Mini Database Engine','Process Scheduler Simulator','Compression Tool'],
+  networking: ['Packet Sniffer Toolkit','Custom Chat Protocol Server','Network Topology Mapper','Distributed File Transfer Tool'],
+  cloud: ['Auto-Scaling Deploy Pipeline','Serverless Event Processor','Multi-Region Sync Service','Infra Cost Tracker'],
+  mobile: ['Offline-First Habit Tracker','Field Data Collector App','Cross-Platform Expense Tracker','Location-Aware Reminder App'],
+  security: ['Vulnerability Scanner','Secure Secrets Vault','Intrusion Detection Dashboard','Phishing Link Analyzer'],
+};
+
+var IMPACT_BANK = {
+  algo:'Sharpens problem-solving skills employers test for directly in interviews.',
+  backend:'Demonstrates you can design and operate real production services.',
+  frontend:'Shows you can turn complex data into interfaces people actually enjoy using.',
+  database:'Proves you understand how data should be modeled and queried at scale.',
+  data:'Translates raw numbers into decisions — a core skill in almost every industry.',
+  systems:'Builds the kind of low-level intuition that separates strong engineers early.',
+  networking:'Gives you a working mental model of how the internet actually moves data.',
+  cloud:'Shows you can ship and operate software the way real teams do in production.',
+  mobile:'Puts a working product directly into someone\u2019s pocket \u2014 high visibility, high impact.',
+  security:'Builds defensive thinking that makes every other system you touch safer.',
+};
+
+function seedRandom(str){
+  var h = 0;
+  for(var i=0;i<str.length;i++){ h = (h*31 + str.charCodeAt(i)) >>> 0; }
+  return function(){ h = (h*1103515245 + 12345) >>> 0; return (h % 1000)/1000; };
+}
+function pick(arr, rnd){ return arr[Math.floor(rnd()*arr.length)]; }
+function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function findSkill(id){ for(var i=0;i<SKILL_LIBRARY.length;i++){ if(SKILL_LIBRARY[i].id===id) return SKILL_LIBRARY[i]; } return null; }
+
+function buildRoadmap(skillIds){
+  var steps = [];
+  var rank = {foundation:0, language:1, framework:2, tool:3, database:3, platform:3, practice:4};
+  var ordered = skillIds.slice().sort(function(a,b){
+    var sa = findSkill(a), sb = findSkill(b);
+    var ra = rank.hasOwnProperty(sa.cat) ? rank[sa.cat] : 5;
+    var rb = rank.hasOwnProperty(sb.cat) ? rank[sb.cat] : 5;
+    return ra - rb;
+  });
+  ordered.forEach(function(id){
+    var skill = findSkill(id);
+    var rm = ROADMAPS[id] || [{title:'Learn ' + skill.name + ' fundamentals', detail:'Core concepts and hands-on practice.', milestone:false}];
+    rm.forEach(function(step){
+      steps.push({title:step.title, detail:step.detail, milestone:step.milestone, skillName:skill.name});
+    });
+  });
+  return steps;
+}
+
+function genFeatures(d1,d2,rnd){
+  var FEATURES = {
+    algo:['Step-by-step algorithm visualization','Adjustable input size & complexity benchmarking','Side-by-side comparison of approaches'],
+    backend:['Token-based authentication','Rate limiting & request validation','Background job processing'],
+    frontend:['Responsive, accessible UI','Real-time updates via websockets','Dark mode and theming support'],
+    database:['Indexed query layer','Migration scripts & seed data','Query performance reporting'],
+    data:['Interactive charts & filters','Exportable reports','Scheduled data refresh'],
+    systems:['Custom memory/resource management','Benchmarked performance against baseline','Configurable runtime parameters'],
+    networking:['Custom protocol over TCP/UDP sockets','Connection pooling','Packet-level logging & inspection'],
+    cloud:['Containerized deployment','Auto-scaling configuration','CI/CD pipeline integration'],
+    mobile:['Offline-first local storage','Push notifications','Cross-device sync'],
+    security:['Automated vulnerability checks','Encrypted credential storage','Audit logging of sensitive actions'],
+  };
+  var pool = (FEATURES[d1]||[]).concat(FEATURES[d2]||[]);
+  var seen = {}; var uniq = [];
+  pool.forEach(function(p){ if(!seen[p]){ seen[p]=true; uniq.push(p); } });
+  uniq.sort(function(){ return rnd()-0.5; });
+  return uniq.slice(0,4);
+}
+
+function buildProjects(skillIds){
+  if(skillIds.length===0) return [];
+  var skills = skillIds.map(findSkill);
+  var domains = []; var seenD = {};
+  skills.forEach(function(s){ if(!seenD[s.domain]){ seenD[s.domain]=true; domains.push(s.domain); } });
+  var rnd = seedRandom(skillIds.slice().sort().join('-'));
+  var count = Math.min(5, Math.max(3, domains.length+1));
+  var projects = [];
+  var usedNouns = {};
+
+  for(var i=0;i<count;i++){
+    var d1 = domains[i % domains.length];
+    var d2 = domains[(i+1) % domains.length] || d1;
+    var bank = NOUN_BANK[d1] || NOUN_BANK.backend;
+    var noun = pick(bank, rnd);
+    var tries=0;
+    while(usedNouns[noun] && tries<6){ noun = pick(bank, rnd); tries++; }
+    usedNouns[noun]=true;
+
+    var skillNames = skills.map(function(s){return s.name;});
+    var primary = skillNames.slice(0, Math.min(3, skillNames.length)).join(', ');
+    var diffScore = Math.min(3, Math.floor(skillIds.length/2) + (rnd()>0.5?1:0));
+    var difficulty = diffScore<=1 ? 'Beginner' : diffScore===2 ? 'Intermediate' : 'Advanced';
+    var uniqueness = Math.round(55 + rnd()*40);
+    var weeks = difficulty==='Beginner' ? '1\u20132 weeks' : difficulty==='Intermediate' ? '2\u20134 weeks' : '4\u20138 weeks';
+    var domainSkillName = (findSkill('dsa') && d1==='algo') ? 'DSA' : null;
+
+    projects.push({
+      id: skillIds.join('-') + '-' + i,
+      title: noun,
+      description: 'A ' + noun.toLowerCase() + ' built with ' + primary + (skillNames.length>3?', and more':'') + ' \u2014 designed to push your skills into a project a recruiter would actually want to open.',
+      difficulty: difficulty,
+      uniqueness: uniqueness,
+      impact: IMPACT_BANK[d1] || IMPACT_BANK[d2] || 'Builds a portfolio-ready, end-to-end product.',
+      buildTime: weeks,
+      domains: [d1,d2],
+      features: genFeatures(d1,d2,rnd),
+      stack: skillNames,
+    });
+  }
+  return projects;
+}
+
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''); }
+
+function buildGithubStructure(project){
+  var isML = project.domains.indexOf('data')>=0;
+  var isMobile = project.domains.indexOf('mobile')>=0;
+  var tree;
+  var name = slug(project.title);
+  if(isML){
+    tree = name+'/\n\u251c\u2500\u2500 data/\n\u2502   \u251c\u2500\u2500 raw/\n\u2502   \u2514\u2500\u2500 processed/\n\u251c\u2500\u2500 notebooks/\n\u2502   \u2514\u2500\u2500 exploration.ipynb\n\u251c\u2500\u2500 src/\n\u2502   \u251c\u2500\u2500 data_loader.py\n\u2502   \u251c\u2500\u2500 model.py\n\u2502   \u251c\u2500\u2500 train.py\n\u2502   \u2514\u2500\u2500 evaluate.py\n\u251c\u2500\u2500 api/\n\u2502   \u2514\u2500\u2500 serve.py        # model exposed as an API\n\u251c\u2500\u2500 tests/\n\u251c\u2500\u2500 requirements.txt\n\u251c\u2500\u2500 .gitignore\n\u2514\u2500\u2500 README.md';
+  } else if(isMobile){
+    tree = name+'/\n\u251c\u2500\u2500 lib/ (or app/src)\n\u2502   \u251c\u2500\u2500 screens/\n\u2502   \u251c\u2500\u2500 widgets/\n\u2502   \u251c\u2500\u2500 services/\n\u2502   \u2514\u2500\u2500 models/\n\u251c\u2500\u2500 assets/\n\u251c\u2500\u2500 test/\n\u251c\u2500\u2500 pubspec.yaml (or build.gradle)\n\u251c\u2500\u2500 .gitignore\n\u2514\u2500\u2500 README.md';
+  } else {
+    tree = name+'/\n\u251c\u2500\u2500 client/\n\u2502   \u251c\u2500\u2500 src/\n\u2502   \u2502   \u251c\u2500\u2500 components/\n\u2502   \u2502   \u251c\u2500\u2500 pages/\n\u2502   \u2502   \u251c\u2500\u2500 hooks/\n\u2502   \u2502   \u2514\u2500\u2500 services/\n\u2502   \u2514\u2500\u2500 package.json\n\u251c\u2500\u2500 server/\n\u2502   \u251c\u2500\u2500 src/\n\u2502   \u2502   \u251c\u2500\u2500 routes/\n\u2502   \u2502   \u251c\u2500\u2500 controllers/\n\u2502   \u2502   \u251c\u2500\u2500 models/\n\u2502   \u2502   \u2514\u2500\u2500 middleware/\n\u2502   \u2514\u2500\u2500 package.json\n\u251c\u2500\u2500 .github/\n\u2502   \u2514\u2500\u2500 ISSUE_TEMPLATE/\n\u251c\u2500\u2500 docker-compose.yml\n\u251c\u2500\u2500 .gitignore\n\u2514\u2500\u2500 README.md';
+  }
+
+  var readme = '# ' + project.title + '\n\n' + project.description + '\n\n## Tech stack\n' +
+    project.stack.map(function(s){return '- ' + s;}).join('\n') +
+    '\n\n## Getting started\n1. Clone the repo\n2. Install dependencies\n3. Configure environment variables (see .env.example)\n4. Run the dev server\n\n## Features\n' +
+    project.features.map(function(f){return '- ' + f;}).join('\n') +
+    '\n\n## Roadmap\n- [ ] Core feature set\n- [ ] Tests\n- [ ] Deployment\n\n## License\nMIT';
+
+  var branches = [
+    {name:'main', desc:'Always deployable. Protected \u2014 no direct pushes.'},
+    {name:'develop', desc:'Integration branch for the next release.'},
+    {name:'feature/*', desc:'One branch per feature, merged into develop via PR.'},
+    {name:'fix/*', desc:'Bug fixes branched from develop (or main for hotfixes).'},
+    {name:'release/*', desc:'Cut from develop to stabilize before a release.'},
+  ];
+
+  var issues = [
+    {title:'Bug report', icon:'ti-bug', body:'Steps to reproduce, expected vs actual behavior, environment details, screenshots/logs.'},
+    {title:'Feature request', icon:'ti-bulb', body:'Problem statement, proposed solution, alternatives considered, who benefits.'},
+    {title:'Task / chore', icon:'ti-checklist', body:'Scope of the task, definition of done, related issues or PRs.'},
+  ];
+
+  var contributing = [
+    'Fork the repo and create a feature branch from develop.',
+    'Follow the existing code style and add tests for new logic.',
+    'Write clear, present-tense commit messages.',
+    'Open a pull request against develop with a summary of changes.',
+    'Request review and address feedback before merging.',
+  ];
+
+  return {tree:tree, readme:readme, branches:branches, issues:issues, contributing:contributing};
+}
+
+/* ============================== APP STATE ============================== */
+
+var state = {
+  skills: [],
+  forged: false,
+  projects: [],
+  ghSelected: null,
+  ghTab: 'tree',
+  openProjects: {}
+};
+
+var chipField = document.getElementById('chip-field');
+var skillInput = document.getElementById('skill-input');
+var suggestList = document.getElementById('suggest-list');
+var quickadd = document.getElementById('quickadd');
+var skillCount = document.getElementById('skill-count');
+var meterFill = document.getElementById('meter-fill');
+var meterVal = document.getElementById('meter-val');
+var forgeBtn = document.getElementById('forge-btn');
+var forgeBtnLabel = document.getElementById('forge-btn-label');
+
+var activeSuggestIdx = 0;
+
+function renderMeter(){
+  var n = state.skills.length;
+  var pct = Math.min(100, n*16);
+  var label = n===0 ? 'cold' : n<3 ? 'warming up' : n<5 ? 'glowing' : 'white hot';
+  meterFill.style.width = pct + '%';
+  meterVal.textContent = label;
+}
+
+function renderChips(){
+  var html = state.skills.map(function(id){
+    var s = findSkill(id);
+    return '<span class="chip" data-skill="'+id+'">'+esc(s.name)+
+      '<button data-remove="'+id+'" aria-label="Remove '+esc(s.name)+'"><i class="ti ti-x" style="font-size:12px"></i></button></span>';
+  }).join('');
+  chipField.innerHTML = html;
+  chipField.appendChild(skillInput);
+  skillCount.textContent = state.skills.length + ' added';
+  forgeBtn.disabled = state.skills.length===0;
+  renderQuickadd();
+  renderMeter();
+  renderRoadmap();
+}
+
+function renderQuickadd(){
+  var avail = SKILL_LIBRARY.filter(function(s){ return state.skills.indexOf(s.id)===-1; }).slice(0,8);
+  quickadd.innerHTML = avail.map(function(s){
+    return '<button class="qa-btn" data-add="'+s.id+'">+ '+esc(s.name)+'</button>';
+  }).join('');
+}
+
+function addSkill(id){
+  if(state.skills.indexOf(id)===-1){ state.skills.push(id); renderChips(); }
+  skillInput.value = '';
+  hideSuggestions();
+  skillInput.focus();
+}
+function removeSkill(id){
+  state.skills = state.skills.filter(function(s){ return s!==id; });
+  renderChips();
+}
+
+function hideSuggestions(){ suggestList.style.display='none'; suggestList.innerHTML=''; }
+
+function renderSuggestions(){
+  var q = skillInput.value.trim().toLowerCase();
+  if(!q){ hideSuggestions(); return; }
+  var matches = SKILL_LIBRARY.filter(function(s){
+    return state.skills.indexOf(s.id)===-1 && s.name.toLowerCase().indexOf(q)>=0;
+  }).slice(0,7);
+  if(matches.length===0){ hideSuggestions(); return; }
+  activeSuggestIdx = 0;
+  suggestList.style.display = 'block';
+  suggestList.innerHTML = matches.map(function(s,i){
+    return '<div class="suggest-item'+(i===0?' active':'')+'" data-suggest="'+s.id+'" data-idx="'+i+'">'+
+      '<span>'+esc(s.name)+'</span><span class="suggest-cat">'+esc(s.domain)+'</span></div>';
+  }).join('');
+}
+
+skillInput.addEventListener('input', renderSuggestions);
+skillInput.addEventListener('keydown', function(e){
+  var items = suggestList.querySelectorAll('.suggest-item');
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(items.length>0){
+      addSkill(items[activeSuggestIdx].getAttribute('data-suggest'));
+    } else {
+      var q = skillInput.value.trim().toLowerCase();
+      var match = SKILL_LIBRARY.filter(function(s){ return s.name.toLowerCase()===q; })[0];
+      if(match) addSkill(match.id);
+    }
+  } else if(e.key==='Backspace' && skillInput.value==='' && state.skills.length>0){
+    removeSkill(state.skills[state.skills.length-1]);
+  } else if(e.key==='ArrowDown' && items.length>0){
+    e.preventDefault();
+    activeSuggestIdx = Math.min(activeSuggestIdx+1, items.length-1);
+    items.forEach(function(it,i){ it.classList.toggle('active', i===activeSuggestIdx); });
+  } else if(e.key==='ArrowUp' && items.length>0){
+    e.preventDefault();
+    activeSuggestIdx = Math.max(activeSuggestIdx-1, 0);
+    items.forEach(function(it,i){ it.classList.toggle('active', i===activeSuggestIdx); });
+  }
+});
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.suggest-wrap')) hideSuggestions();
+});
+
+chipField.addEventListener('click', function(e){
+  if(e.target===chipField) skillInput.focus();
+});
+chipField.addEventListener('click', function(e){
+  var rm = e.target.closest('[data-remove]');
+  if(rm) removeSkill(rm.getAttribute('data-remove'));
+});
+quickadd.addEventListener('click', function(e){
+  var add = e.target.closest('[data-add]');
+  if(add) addSkill(add.getAttribute('data-add'));
+});
+suggestList.addEventListener('mousedown', function(e){
+  var item = e.target.closest('[data-suggest]');
+  if(item) addSkill(item.getAttribute('data-suggest'));
+});
+
+/* ---- roadmap ---- */
+function renderRoadmap(){
+  var el = document.getElementById('roadmap-body');
+  if(state.skills.length===0){
+    el.innerHTML = '<div class="empty-state"><i class="ti ti-route"></i>Add skills above to generate a personalized learning path.</div>';
+    return;
+  }
+  var steps = buildRoadmap(state.skills);
+  el.innerHTML = '<div class="roadmap">' + steps.map(function(step,i){
+    return '<div class="road-step'+(step.milestone?' milestone':'')+'" style="animation-delay:'+(i*0.04)+'s">'+
+      '<div class="road-step-top"><span class="road-skill-tag">'+esc(step.skillName)+'</span>'+
+      '<span class="road-title">'+esc(step.title)+'</span>'+
+      (step.milestone?'<span class="road-badge">MILESTONE</span>':'')+'</div>'+
+      '<div class="road-detail">'+esc(step.detail)+'</div></div>';
+  }).join('') + '</div>';
+}
+
+/* ---- projects ---- */
+function renderProjects(){
+  var el = document.getElementById('projects-body');
+  if(!state.forged || state.projects.length===0){
+    el.innerHTML = '<div class="empty-state"><i class="ti ti-bulb"></i>Forge your plan above to generate project ideas from your skills.</div>';
+    return;
+  }
+  el.innerHTML = '<div class="proj-grid">' + state.projects.map(function(p,i){
+    var diffClass = p.difficulty==='Beginner' ? '' : p.difficulty==='Intermediate' ? 'med' : 'hard';
+    var open = state.openProjects[p.id] ? ' open' : '';
+    return '<div class="proj-card'+open+'" data-project="'+p.id+'" style="animation-delay:'+(i*0.06)+'s">'+
+      '<div class="proj-top"><div class="proj-title">'+esc(p.title)+'</div><i class="ti ti-chevron-down proj-toggle"></i></div>'+
+      '<div class="proj-desc">'+esc(p.description)+'</div>'+
+      '<div class="proj-meta">'+
+        '<span class="meta-pill pill-diff '+diffClass+'"><i class="ti ti-bolt"></i>'+p.difficulty+'</span>'+
+        '<span class="meta-pill pill-time"><i class="ti ti-clock"></i>'+p.buildTime+'</span>'+
+        '<span class="meta-pill pill-uniq"><i class="ti ti-sparkles"></i>'+p.uniqueness+'% unique</span>'+
+      '</div>'+
+      '<div class="proj-body"><div class="proj-body-inner">'+
+        '<div class="proj-row"><span class="k">IMPACT</span><span class="v">'+esc(p.impact)+'</span></div>'+
+        '<div class="proj-row"><span class="k">STACK</span><span class="v">'+esc(p.stack.join(' \u00b7 '))+'</span></div>'+
+        '<div class="proj-row"><span class="k">FEATURES</span><span class="v">'+esc(p.features.join(' \u2022 '))+'</span></div>'+
+      '</div></div>'+
+    '</div>';
+  }).join('') + '</div>';
+}
+document.getElementById('projects-body').addEventListener('click', function(e){
+  var card = e.target.closest('.proj-card');
+  if(!card) return;
+  var id = card.getAttribute('data-project');
+  state.openProjects[id] = !state.openProjects[id];
+  card.classList.toggle('open', !!state.openProjects[id]);
+});
+
+/* ---- github panel ---- */
+var GH_TABS = [
+  {id:'tree', label:'Folder structure'},
+  {id:'readme', label:'README'},
+  {id:'branches', label:'Branch strategy'},
+  {id:'issues', label:'Issue templates'},
+  {id:'contrib', label:'Contributing'},
+];
+
+function renderGithub(){
+  var el = document.getElementById('github-body');
+  if(!state.forged || state.projects.length===0){
+    el.innerHTML = '<div class="empty-state"><i class="ti ti-folder-cog"></i>Generate projects first \u2014 each one gets its own GitHub structure.</div>';
+    return;
+  }
+  if(!state.ghSelected || !state.projects.some(function(p){return p.id===state.ghSelected;})){
+    state.ghSelected = state.projects[0].id;
+  }
+  var project = state.projects.filter(function(p){return p.id===state.ghSelected;})[0];
+  var gh = buildGithubStructure(project);
+
+  var tabsHtml = GH_TABS.map(function(t){
+    return '<button class="gh-tab'+(state.ghTab===t.id?' active':'')+'" data-tab="'+t.id+'">'+t.label+'</button>';
+  }).join('');
+
+  var optionsHtml = state.projects.map(function(p){
+    return '<option value="'+p.id+'"'+(p.id===state.ghSelected?' selected':'')+'>'+esc(p.title)+'</option>';
+  }).join('');
+
+  var bodyHtml = '';
+  if(state.ghTab==='tree'){
+    bodyHtml = '<button class="copy-btn" id="copy-tree"><i class="ti ti-copy"></i><span id="copy-label">Copy</span></button>'+
+      '<div class="tree">'+esc(gh.tree)+'</div>';
+  } else if(state.ghTab==='readme'){
+    bodyHtml = '<div class="readme-block">'+esc(gh.readme)+'</div>';
+  } else if(state.ghTab==='branches'){
+    bodyHtml = gh.branches.map(function(b){
+      return '<div class="branch-row"><span class="branch-name">'+esc(b.name)+'</span><span class="branch-desc">'+esc(b.desc)+'</span></div>';
+    }).join('');
+  } else if(state.ghTab==='issues'){
+    bodyHtml = gh.issues.map(function(t){
+      return '<div class="issue-tpl"><div class="issue-tpl-title"><i class="ti '+t.icon+'" style="color:var(--ember)"></i>'+esc(t.title)+'</div>'+
+        '<div class="issue-tpl-body">'+esc(t.body)+'</div></div>';
+    }).join('');
+  } else if(state.ghTab==='contrib'){
+    bodyHtml = '<div class="roadmap" style="padding-left:24px">'+gh.contributing.map(function(c){
+      return '<div class="road-step"><div class="road-detail" style="color:var(--text-1);font-size:13.5px">'+esc(c)+'</div></div>';
+    }).join('')+'</div>';
+  }
+
+  el.innerHTML = '<div class="gh-panel">'+
+    '<div class="gh-tabs">'+tabsHtml+'</div>'+
+    '<div class="gh-body" style="position:relative">'+
+      '<select class="gh-select" id="gh-select">'+optionsHtml+'</select>'+
+      bodyHtml+
+    '</div>'+
+  '</div>';
+
+  var sel = document.getElementById('gh-select');
+  if(sel) sel.addEventListener('change', function(){ state.ghSelected = sel.value; renderGithub(); });
+  var copyBtn = document.getElementById('copy-tree');
+  if(copyBtn) copyBtn.addEventListener('click', function(){
+    if(navigator.clipboard){ navigator.clipboard.writeText(gh.tree); }
+    document.getElementById('copy-label').textContent = 'Copied';
+    setTimeout(function(){ var l=document.getElementById('copy-label'); if(l) l.textContent='Copy'; }, 1500);
+  });
+}
+document.getElementById('github-body').addEventListener('click', function(e){
+  var tab = e.target.closest('[data-tab]');
+  if(tab){ state.ghTab = tab.getAttribute('data-tab'); renderGithub(); }
+});
+
+/* ---- forge action ---- */
+forgeBtn.addEventListener('click', function(){
+  if(state.skills.length===0) return;
+  forgeBtn.disabled = true;
+  forgeBtnLabel.innerHTML = 'Forging your plan\u2026';
+  forgeBtn.querySelector('i').className = 'ti ti-loader-2';
+  setTimeout(function(){
+    state.projects = buildProjects(state.skills);
+    state.forged = true;
+    state.openProjects = {};
+    state.ghSelected = null;
+    state.ghTab = 'tree';
+    renderProjects();
+    renderGithub();
+    forgeBtn.disabled = false;
+    forgeBtnLabel.innerHTML = 'Forge my project plan';
+    forgeBtn.querySelector('i').className = 'ti ti-hammer';
+    var target = document.getElementById('roadmap-section');
+    if(target && target.scrollIntoView) { try { target.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){} }
+  }, 500);
+});
+
+/* ---- init ---- */
+renderChips();
+renderRoadmap();
+renderProjects();
+renderGithub();
+
+</script>
+</body>
+</html>
